@@ -11,6 +11,7 @@ python scaffold.py
 ## Steps
 
 - [x] **1.** load_squeezenet_params
+- [x] **2.** fire_module
 - [x] **3.** SqueezeNet
 - [x] **18.** activation_maximization
 

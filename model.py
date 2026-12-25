@@ -130,6 +130,55 @@ def load_squeezenet_params(version="1_1"):
 
     return params
 
+# Step 2 - fire_module
+def fire_module(x, params, i):
+    """
+    Implement a SqueezeNet Fire module.
+
+    Args:
+        x: Input NCHW tensor.
+        params: Dictionary containing pretrained SqueezeNet parameters.
+        i: Index of the Fire module in the network checkpoint.
+
+    Returns:
+        Tensor containing the concatenated expansion outputs.
+    """
+
+    # Construct the parameter key prefix for this Fire module.
+    prefix = f"features.{i}."
+
+    # 1. Squeeze operation:
+    # Apply a 1x1 convolution to reduce the number of channels,
+    # followed by ReLU activation.
+    s = x.conv2d(
+        params[prefix + "squeeze.weight"],
+        params[prefix + "squeeze.bias"],
+        stride=1
+    ).relu()
+
+    # 2. Expand 1x1 operation:
+    # Apply a 1x1 convolution to expand the squeezed representation,
+    # followed by ReLU activation.
+    a = s.conv2d(
+        params[prefix + "expand1x1.weight"],
+        params[prefix + "expand1x1.bias"],
+        stride=1
+    ).relu()
+
+    # 3. Expand 3x3 operation:
+    # Apply a 3x3 convolution with padding=1 to preserve
+    # the spatial height and width, followed by ReLU activation.
+    b = s.conv2d(
+        params[prefix + "expand3x3.weight"],
+        params[prefix + "expand3x3.bias"],
+        stride=1,
+        padding=1
+    ).relu()
+
+    # Concatenate both expansion outputs along the channel dimension.
+    # This produces the final output of the Fire module.
+    return a.cat(b, dim=1)
+
 # Step 3 - SqueezeNet
 from tinygrad import Tensor
 
